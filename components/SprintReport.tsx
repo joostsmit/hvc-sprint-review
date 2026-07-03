@@ -111,7 +111,7 @@ function DetailPanel({ title, dotColor, onClose, children }: {
 
 export default function SprintReport({ sprint, data, aiSummary, velocity, savedSprintGoal }: Props) {
   const [panel, setPanel] = useState<Panel>(null);
-  const { pbis, spikes, bugs, uploadTasks, topdeskTasks, totalEffort, completedEffort, completedCount } = data;
+  const { pbis, spikes = [], bugs, uploadTasks, topdeskTasks, totalEffort, completedEffort, completedCount } = data;
   const backlogItems = [...pbis, ...spikes];
   const doneBugs = bugs.filter(b => ["Done", "Closed", "Resolved"].includes(b.state));
 
