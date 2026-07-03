@@ -15,6 +15,7 @@ export function isTopdeskTask(item: WorkItem): boolean {
 
 export interface ProcessedSprintData {
   pbis: WorkItem[];
+  spikes: WorkItem[];
   bugs: WorkItem[];
   tasks: WorkItem[];
   uploadTasks: WorkItem[];
@@ -26,6 +27,7 @@ export interface ProcessedSprintData {
 
 export function processItems(items: WorkItem[]): ProcessedSprintData {
   const pbis = items.filter((i) => i.type === "Product Backlog Item");
+  const spikes = items.filter((i) => i.type === "Spike");
   const bugs = items.filter((i) => i.type === "Bug");
   const tasks = items.filter((i) => i.type === "Task");
 
@@ -34,12 +36,13 @@ export function processItems(items: WorkItem[]): ProcessedSprintData {
 
   const doneStates = new Set(["Done", "Closed", "Resolved"]);
 
-  const totalEffort = pbis.reduce((s, i) => s + (i.effort ?? 0), 0);
-  const completedEffort = pbis
+  const backlogItems = [...pbis, ...spikes];
+  const totalEffort = backlogItems.reduce((s, i) => s + (i.effort ?? 0), 0);
+  const completedEffort = backlogItems
     .filter((i) => doneStates.has(i.state))
     .reduce((s, i) => s + (i.effort ?? 0), 0);
 
-  const completedCount = pbis.filter((i) => doneStates.has(i.state)).length;
+  const completedCount = backlogItems.filter((i) => doneStates.has(i.state)).length;
 
-  return { pbis, bugs, tasks, uploadTasks, topdeskTasks, totalEffort, completedEffort, completedCount };
+  return { pbis, spikes, bugs, tasks, uploadTasks, topdeskTasks, totalEffort, completedEffort, completedCount };
 }

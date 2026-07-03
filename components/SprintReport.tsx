@@ -111,7 +111,8 @@ function DetailPanel({ title, dotColor, onClose, children }: {
 
 export default function SprintReport({ sprint, data, aiSummary, velocity, savedSprintGoal }: Props) {
   const [panel, setPanel] = useState<Panel>(null);
-  const { pbis, bugs, uploadTasks, topdeskTasks, totalEffort, completedEffort, completedCount } = data;
+  const { pbis, spikes, bugs, uploadTasks, topdeskTasks, totalEffort, completedEffort, completedCount } = data;
+  const backlogItems = [...pbis, ...spikes];
   const doneBugs = bugs.filter(b => ["Done", "Closed", "Resolved"].includes(b.state));
 
   const dateStr = sprint.finishDate
@@ -163,12 +164,12 @@ export default function SprintReport({ sprint, data, aiSummary, velocity, savedS
         {/* KPI grid */}
         <div className="kpi-grid">
           <KpiCard onClick={() => togglePanel("pbis")} active={panel === "pbis"}>
-            <div className="kpi-visual"><DonutRing done={completedCount} total={pbis.length} color="var(--red)" /></div>
+            <div className="kpi-visual"><DonutRing done={completedCount} total={backlogItems.length} color="var(--red)" /></div>
             <div className="kpi-body">
-              <div className="kpi-value" style={{ color: completedCount === pbis.length && pbis.length > 0 ? "var(--green)" : "var(--text)" }}>
-                {completedCount}<span style={{ fontSize: 16, color: "var(--muted)", fontFamily: "var(--sans)" }}>/{pbis.length}</span>
+              <div className="kpi-value" style={{ color: completedCount === backlogItems.length && backlogItems.length > 0 ? "var(--green)" : "var(--text)" }}>
+                {completedCount}<span style={{ fontSize: 16, color: "var(--muted)", fontFamily: "var(--sans)" }}>/{backlogItems.length}</span>
               </div>
-              <div className="kpi-label">PBI&apos;s afgerond</div>
+              <div className="kpi-label">PBI&apos;s &amp; Spikes afgerond</div>
             </div>
           </KpiCard>
 
@@ -207,13 +208,14 @@ export default function SprintReport({ sprint, data, aiSummary, velocity, savedS
 
         {/* Detail panelen */}
         {panel === "pbis" && (
-          <DetailPanel title="Product Backlog Items" dotColor="red" onClose={() => setPanel(null)}>
-            {pbis.length === 0
-              ? <div className="list-item"><span className="item-name" style={{ color: "var(--muted)" }}>Geen PBI&apos;s</span></div>
-              : pbis.map((item: WorkItem) => (
+          <DetailPanel title="Product Backlog Items &amp; Spikes" dotColor="red" onClose={() => setPanel(null)}>
+            {backlogItems.length === 0
+              ? <div className="list-item"><span className="item-name" style={{ color: "var(--muted)" }}>Geen items</span></div>
+              : backlogItems.map((item: WorkItem) => (
                 <div key={item.id} className="list-item">
                   <span className="item-name">{item.title}</span>
                   <div className="item-badges">
+                    {item.type === "Spike" && <span className="badge orange">Spike</span>}
                     {item.effort != null && <span className="badge blue">{item.effort} SP</span>}
                     <span className={`badge ${badgeColor(item.state)}`}>{item.state}</span>
                   </div>
