@@ -20,6 +20,11 @@ export default async function SprintPage() {
 
   const processed = processItems(sprintData.items);
 
+  // Tijdelijk: log alle unieke work item types voor debugging
+  const uniqueTypes = [...new Set(sprintData.items.map(i => i.type))];
+  console.log("[DEBUG] Work item types deze sprint:", uniqueTypes);
+  console.log("[DEBUG] Spikes gevonden:", processed.spikes.length);
+
   const [aiSummary, sprintGoal] = await Promise.all([
     generateSprintSummary({
       sprintName: sprintData.sprint.name,
