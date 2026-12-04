@@ -34,7 +34,7 @@ Story points afgerond: ${completedEffort}
 Doorgeschoven PBI's: ${openPbis.map((i) => i.title).join(", ") || "geen"}`;
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-4-6",
     max_tokens: 300,
     system: `Je schrijft de sprint review samenvatting voor het Installaties & Onderhoud team van HVC (afval energie centrales, groen gas, compost installaties).
 Schrijf 3-4 zinnen in lopende tekst, geen opsommingen. Benoem concrete resultaten én wat is doorgeschoven.
