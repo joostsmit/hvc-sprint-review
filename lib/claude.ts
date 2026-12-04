@@ -45,7 +45,7 @@ De samenvatting wordt gelezen door teamleden en direct leidinggevenden als onder
 
 Schrijf precies 3 zinnen in lopende tekst, geen opsommingen of bullets.
 Zin 1: wat is er concreet afgerond (benoem 2-3 opvallende items bij naam).
-Zin 2: bugs en/of onderzoekswerk (Spikes), alleen als die er zijn; anders samenvoegen met zin 1 of 3.
+Zin 2: benoem altijd alle Spikes die in de sprint zaten — afgerond én lopend — en alle opgeloste bugs als die er zijn.
 Zin 3: wat is doorgeschoven en, indien relevant, waarom dat logisch is.
 
 Schrijf zakelijk en feitelijk. Geen aanmoedigingen, superlattieven of waardeoordelen.
