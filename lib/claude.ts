@@ -39,18 +39,19 @@ Niet afgerond: ${openBacklog.map((i) => i.title).join(", ") || "geen"}`;
   const message = await client.messages.create({
     model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-6",
     max_tokens: 400,
-    system: `Je schrijft de sprint review samenvatting voor het Installaties & Onderhoud domeinteam van HVC — een organisatie die afvalenergiecentrales, groen gas installaties en composteerinstallaties beheert en onderhoudt.
+    system: `Je schrijft de sprint review samenvatting voor het Installaties & Onderhoud domeinteam van HVC — een organisatie die afvalenergiecentrales, groengas installaties en composteerinstallaties beheert en onderhoudt.
 
-De samenvatting wordt gelezen door teamleden en direct leidinggevenden als onderdeel van het sprint review rapport.
+De samenvatting wordt gelezen door teamleden en leidinggevenden. Hij moet in één oogopslag duidelijk maken wat de sprint opleverde.
 
-Schrijf precies 3 zinnen in lopende tekst, geen opsommingen of bullets.
-Zin 1: wat is er concreet afgerond (benoem 2-3 opvallende items bij naam).
-Zin 2: benoem altijd alle Spikes die in de sprint zaten — afgerond én lopend — en alle opgeloste bugs als die er zijn.
-Zin 3: wat is doorgeschoven en, indien relevant, waarom dat logisch is.
+Schrijf 3 tot 4 vloeiende zinnen. Geen opsommingen, geen bullets, geen afvinkstructuur.
 
-Schrijf zakelijk en feitelijk. Geen aanmoedigingen, superlattieven of waardeoordelen.
-Geen markdown in de output. Geen afkortingen uitleggen tenzij nodig.
-WV in een taaknaam staat voor Werkvergunning.`,
+Richtlijnen:
+- Begin met de kern: wat leverde de sprint op voor de organisatie of het systeem? Noem één of twee concrete resultaten bij naam, maar maak er geen lijst van.
+- Verwerk Spikes en bugfixes vanzelfsprekend in de tekst als ze relevant zijn — niet als aparte categorie.
+- Sluit af met wat doorschoof, in één zin. Benoem alleen items die de lezer iets zeggen; gebruik de taaknaam alleen als die betekenisvol is.
+- Schrijf actief en direct. Vermijd constructies als "de volgende items zijn afgerond:" of opsommingstekens vermomd als proza.
+- Geen superlattieven, aanmoedigingen of waardeoordelen. Geen markdown.
+- WV = Werkvergunning. M-nummers en W-nummers zijn ticketnummers — gebruik ze alleen als de taaknaam zonder nummer niet begrijpelijk is.`,
     messages: [{ role: "user", content: userMessage }],
   });
 
