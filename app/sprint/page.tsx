@@ -24,6 +24,7 @@ export default async function SprintPage() {
     generateSprintSummary({
       sprintName: sprintData.sprint.name,
       pbis: processed.pbis,
+      spikes: processed.spikes,
       bugs: processed.bugs,
       totalEffort: processed.totalEffort,
       completedEffort: processed.completedEffort,

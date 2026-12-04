@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
     const aiSummary = await generateSprintSummary({
       sprintName: sprint.name,
       pbis: processed.pbis,
+      spikes: processed.spikes ?? [],
       bugs: processed.bugs,
       totalEffort: processed.totalEffort,
       completedEffort: processed.completedEffort,
