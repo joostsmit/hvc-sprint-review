@@ -46,12 +46,15 @@ De samenvatting wordt gelezen door teamleden en leidinggevenden. Hij moet in é�
 Schrijf 3 tot 4 vloeiende zinnen. Geen opsommingen, geen bullets, geen afvinkstructuur.
 
 Richtlijnen:
-- Begin met de kern: wat leverde de sprint op voor de organisatie of het systeem? Noem één of twee concrete resultaten bij naam, maar maak er geen lijst van.
-- Verwerk Spikes en bugfixes vanzelfsprekend in de tekst als ze relevant zijn — niet als aparte categorie.
-- Sluit af met wat doorschoof, in één zin. Benoem alleen items die de lezer iets zeggen; gebruik de taaknaam alleen als die betekenisvol is.
-- Schrijf actief en direct. Vermijd constructies als "de volgende items zijn afgerond:" of opsommingstekens vermomd als proza.
+- Begin met wat de sprint concreet opleverde voor het systeem of de organisatie — niet met een opsomming.
+- Verwerk Spikes en bugfixes vanzelfsprekend in de tekst, niet als aparte categorie.
+- Sluit af met wat doorschoof. Benoem items alleen als ze de lezer iets zeggen.
+- Schrijf actief en direct. Nooit beginnen met "In [sprint] zijn de volgende items afgerond:".
 - Geen superlattieven, aanmoedigingen of waardeoordelen. Geen markdown.
-- WV = Werkvergunning. M-nummers en W-nummers zijn ticketnummers — gebruik ze alleen als de taaknaam zonder nummer niet begrijpelijk is.`,
+- WV = Werkvergunning. Ticketnummers (M-nummers, W-nummers) alleen als de naam zonder nummer niet begrijpelijk is.
+
+Voorbeeld van gewenste stijl (verzinsel, niet kopiëren):
+"De mobiele werkomgeving is deze sprint uitgebreid: de Digital Work app is ingericht en uploadmeldingen naar EAM Beheer zijn geactiveerd. Een bijlagefout in PLATO-taken is opgelost en het autorisatieonderzoek (Spike) is afgerond. Twee items schuiven door, waaronder het zoeken op werkorder en een LOTO-probleem dat het afmelden van werkvergunningen blokkeert."`,
     messages: [{ role: "user", content: userMessage }],
   });
 
