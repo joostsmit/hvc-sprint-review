@@ -126,6 +126,7 @@ export async function getWorkItemsForSprint(sprint: Sprint): Promise<WorkItem[]>
 export interface ClosedWorkItem extends WorkItem {
   closedDate: string | null;
   parentId: number | null;
+  iterationPath: string;
 }
 
 export function workItemUrl(id: number): string {
@@ -139,6 +140,7 @@ export async function getWorkItemsByIds(ids: number[]): Promise<ClosedWorkItem[]
     "System.State",
     "System.Tags",
     "System.Parent",
+    "System.IterationPath",
     "Microsoft.VSTS.Common.ClosedDate",
   ].join(",");
 
@@ -158,6 +160,7 @@ export async function getWorkItemsByIds(ids: number[]): Promise<ClosedWorkItem[]
         tags: ((f["System.Tags"] as string) ?? "").split(";").map((t) => t.trim()).filter(Boolean),
         closedDate: (f["Microsoft.VSTS.Common.ClosedDate"] as string) ?? null,
         parentId: (f["System.Parent"] as number) ?? null,
+        iterationPath: (f["System.IterationPath"] as string) ?? "",
       });
     }
   }

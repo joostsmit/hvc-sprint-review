@@ -25,8 +25,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
   const [bu, setBu] = useState<string | null>(null);
   const [month, setMonth] = useState<number | null>(null);
 
-  const { records, previousRecords, quarter, previous, running, sprints } = stats;
-  const decimal = (n: number) => n.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const { records, previousRecords, quarter, previous, running } = stats;
   const current = MEASURES.find((m) => m.id === measure)!;
   const bus = [...BUSINESS_UNITS.map((b) => b.name), NO_BU];
   const firstMonth = Number(quarter.from.slice(5, 7)) - 1;
@@ -41,6 +40,18 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
   const maxBu = Math.max(...perBu.map((b) => b.value), 1);
   const detail = records.filter((r) => r.measure === measure && inBu(r, bu) && (month === null || r.month === month));
   const withoutBu = new Set(records.filter((r) => r.bus.length === 0).map((r) => r.url)).size;
+  // Aandeel Topdesk per sprint, daarna gemiddeld; sprints zonder wijzigingen tellen niet mee
+  const bySprint = new Map<string, { topdesk: number; total: number }>();
+  for (const r of records) {
+    if ((r.measure !== "topdesk" && r.measure !== "wijzigingen") || !inBu(r, bu)) continue;
+    const sprint = bySprint.get(r.sprint) ?? { topdesk: 0, total: 0 };
+    sprint.total++;
+    if (r.measure === "topdesk") sprint.topdesk++;
+    bySprint.set(r.sprint, sprint);
+  }
+  const topdeskShare = bySprint.size
+    ? Math.round(([...bySprint.values()].reduce((sum, s) => sum + s.topdesk / s.total, 0) / bySprint.size) * 100)
+    : null;
   const comparison = `t.o.v. ${previous.label}${running ? " (zelfde periode)" : ""}`;
 
   return (
@@ -66,13 +77,13 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
               <span className="stat-delta">
                 {delta === 0 ? "gelijk" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`} {comparison}
               </span>
-              {m.id === "topdesk" && (
+              {m.id === "topdesk" && topdeskShare !== null && (
                 <span className="stat-average">
-                  gem. <strong>{decimal(value / sprints)}</strong> per sprint
+                  gem. <strong>{topdeskShare}%</strong> van de wijzigingen per sprint
                 </span>
               )}
               <span className="stat-hint">
-                {m.hint}{m.id === "topdesk" ? `; ${decimal(sprints)} sprints van 2 weken` : ""}
+                {m.hint}{m.id === "topdesk" && bySprint.size > 0 ? `; over ${bySprint.size} ${bySprint.size === 1 ? "sprint" : "sprints"}` : ""}
               </span>
             </button>
           );

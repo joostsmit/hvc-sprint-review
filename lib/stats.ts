@@ -12,6 +12,7 @@ export interface StatRecord {
   date: string;
   month: number;
   bus: string[];
+  sprint: string;
 }
 
 export interface Quarter {
@@ -25,7 +26,6 @@ export interface QuarterStats {
   quarter: Quarter;
   previous: Quarter;
   running: boolean;
-  sprints: number;
   records: StatRecord[];
   previousRecords: StatRecord[];
   tags: Array<{ tag: string; count: number; bu: string | null }>;
@@ -104,6 +104,7 @@ function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, quart
       date,
       month: Number(date.slice(5, 7)) - Number(quarter.from.slice(5, 7)),
       bus: bus.get(item.id) ?? [],
+      sprint: item.iterationPath,
     };
     const add = (measure: Measure) => records.push({ ...base, measure, key: `${measure}-${item.id}` });
 
@@ -142,9 +143,6 @@ export async function getQuarterStats(quarterId: string, today: string): Promise
   if (!quarter) throw new Error(`Onbekend kwartaal: ${quarterId}`);
   const previous = previousQuarter(quarter);
   const running = today < quarter.to;
-  // Aantal sprints van 2 weken; bij een lopend kwartaal tot en met vandaag
-  const days = (Math.min(Date.parse(today) + DAY, Date.parse(quarter.to)) - Date.parse(quarter.from)) / DAY;
-  const sprints = Math.max(days / 14, 1);
 
   // Een lopend kwartaal vergelijken we met evenveel dagen van het vorige kwartaal
   let previousEnd = previous.to;
@@ -168,7 +166,6 @@ export async function getQuarterStats(quarterId: string, today: string): Promise
     quarter,
     previous,
     running,
-    sprints,
     records: buildRecords(current, bus, quarter),
     previousRecords: buildRecords(earlier, bus, previous),
     tags: [...tagCounts]
