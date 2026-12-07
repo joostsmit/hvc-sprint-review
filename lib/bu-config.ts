@@ -4,6 +4,7 @@ export const BUSINESS_UNITS = [
   { name: "GGC", tags: ["ggc"] },
   { name: "Warmte", tags: ["warmte", "dew"] },
   { name: "Opwek", tags: ["opwek"] },
+  { name: "Finance", tags: ["finance", "controlling"] },
   { name: "Digitalisering", tags: ["digitalisering", "product improvement"] },
 ];
 
