@@ -25,7 +25,8 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
   const [bu, setBu] = useState<string | null>(null);
   const [month, setMonth] = useState<number | null>(null);
 
-  const { records, previousRecords, quarter, previous, running } = stats;
+  const { records, previousRecords, quarter, previous, running, sprints } = stats;
+  const decimal = (n: number) => n.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const current = MEASURES.find((m) => m.id === measure)!;
   const bus = [...BUSINESS_UNITS.map((b) => b.name), NO_BU];
   const firstMonth = Number(quarter.from.slice(5, 7)) - 1;
@@ -65,7 +66,14 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
               <span className="stat-delta">
                 {delta === 0 ? "gelijk" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`} {comparison}
               </span>
-              <span className="stat-hint">{m.hint}</span>
+              {m.id === "topdesk" && (
+                <span className="stat-average">
+                  gem. <strong>{decimal(value / sprints)}</strong> per sprint
+                </span>
+              )}
+              <span className="stat-hint">
+                {m.hint}{m.id === "topdesk" ? `; ${decimal(sprints)} sprints van 2 weken` : ""}
+              </span>
             </button>
           );
         })}
