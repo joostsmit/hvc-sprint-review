@@ -123,6 +123,84 @@ export async function getWorkItemsForSprint(sprint: Sprint): Promise<WorkItem[]>
   return batches;
 }
 
+export interface ClosedWorkItem extends WorkItem {
+  closedDate: string | null;
+  parentId: number | null;
+}
+
+export function workItemUrl(id: number): string {
+  return `${BASE}/${encodeURIComponent(PROJECT)}/_workitems/edit/${id}`;
+}
+
+export async function getWorkItemsByIds(ids: number[]): Promise<ClosedWorkItem[]> {
+  const fields = [
+    "System.Title",
+    "System.WorkItemType",
+    "System.State",
+    "System.Tags",
+    "System.Parent",
+    "Microsoft.VSTS.Common.ClosedDate",
+  ].join(",");
+
+  const result: ClosedWorkItem[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const url = `${BASE}/_apis/wit/workitems?ids=${ids.slice(i, i + 200).join(",")}&fields=${fields}&errorPolicy=omit&api-version=7.1`;
+    const data = await ado<{ value: Array<{ id: number; fields: Record<string, unknown> } | null> }>(url);
+    for (const wi of data.value) {
+      if (!wi) continue;
+      const f = wi.fields;
+      result.push({
+        id: wi.id,
+        title: f["System.Title"] as string,
+        type: f["System.WorkItemType"] as string,
+        state: f["System.State"] as string,
+        effort: null,
+        tags: ((f["System.Tags"] as string) ?? "").split(";").map((t) => t.trim()).filter(Boolean),
+        closedDate: (f["Microsoft.VSTS.Common.ClosedDate"] as string) ?? null,
+        parentId: (f["System.Parent"] as number) ?? null,
+      });
+    }
+  }
+  return result;
+}
+
+/** Afgeronde items uit de team-sprints rond de periode; `from` inclusief, `to` exclusief (YYYY-MM-DD). */
+export async function getClosedWorkItems(from: string, to: string): Promise<ClosedWorkItem[]> {
+  const margin = 14 * 86_400_000;
+  const paths = (await getIterations())
+    .filter(
+      (it) =>
+        it.startDate &&
+        it.finishDate &&
+        Date.parse(it.finishDate) >= Date.parse(from) - margin &&
+        Date.parse(it.startDate) <= Date.parse(to) + margin
+    )
+    .map((it) => `'${it.path.replace(/'/g, "''")}'`);
+  if (paths.length === 0) return [];
+
+  // Een dag marge i.v.m. tijdzones; de exacte periode wordt daarna in code bepaald
+  const dayBefore = new Date(Date.parse(from) - 86_400_000).toISOString().slice(0, 10);
+  const dayAfter = new Date(Date.parse(to) + 86_400_000).toISOString().slice(0, 10);
+  const query = `SELECT [System.Id] FROM WorkItems
+    WHERE [System.TeamProject] = '${PROJECT}'
+      AND [System.IterationPath] IN (${paths.join(",")})
+      AND [System.State] IN ('Done','Closed','Resolved')
+      AND [Microsoft.VSTS.Common.ClosedDate] >= '${dayBefore}'
+      AND [Microsoft.VSTS.Common.ClosedDate] <= '${dayAfter}'`;
+
+  const url = `${BASE}/${encodeURIComponent(PROJECT)}/_apis/wit/wiql?api-version=7.1`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: authHeader(),
+    body: JSON.stringify({ query }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`ADO ${res.status}: wiql\n${await res.text()}`);
+  const data = (await res.json()) as { workItems: Array<{ id: number }> };
+
+  return getWorkItemsByIds(data.workItems.map((w) => w.id));
+}
+
 export async function getCurrentSprintData(): Promise<SprintData> {
   const [currentSprint] = await getLastFinishedSprints(1);
   if (!currentSprint) throw new Error("Geen afgesloten sprint gevonden");

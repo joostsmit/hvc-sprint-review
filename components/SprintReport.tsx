@@ -131,6 +131,7 @@ export default function SprintReport({ sprint, data, aiSummary, velocity, savedS
           <span className="topbar-sub">Installaties &amp; Onderhoud</span>
         </div>
         <div className="topbar-right">
+          <a href="/statistieken" className="topbar-link">Statistieken</a>
           <a href="/sprint/overzicht" className="topbar-link">Vorige sprints</a>
         </div>
       </div>
