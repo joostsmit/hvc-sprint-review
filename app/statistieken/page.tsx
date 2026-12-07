@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { getQuarterStats, recentQuarters, todayInAmsterdam } from "@/lib/stats";
 import StatsDashboard from "@/components/StatsDashboard";
+import { BUSINESS_UNITS } from "@/lib/bu-config";
 
 export const metadata: Metadata = { title: "Installaties & Onderhoud: Statistieken" };
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v2"], { revalidate: 900 });
+const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v2", JSON.stringify(BUSINESS_UNITS)], {
+  revalidate: 900,
+});
 
 export default async function StatistiekenPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const today = todayInAmsterdam();

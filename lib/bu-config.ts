@@ -2,7 +2,7 @@
 export const BUSINESS_UNITS = [
   { name: "Energie uit Afval", tags: ["energie uit afval", "eua", "eua wvg"] },
   { name: "GGC", tags: ["ggc"] },
-  { name: "Warmte", tags: ["warmte"] },
+  { name: "Warmte", tags: ["warmte", "dew"] },
   { name: "Opwek", tags: ["opwek"] },
   { name: "Digitalisering", tags: ["digitalisering", "product improvement"] },
 ];
