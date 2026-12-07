@@ -1,10 +1,10 @@
 // Koppeling van Azure DevOps tags naar Business Unit. Vul schrijfvarianten aan bij `tags`.
 export const BUSINESS_UNITS = [
   { name: "Energie uit Afval", tags: ["energie uit afval", "eua", "eua wvg"] },
-  { name: "GGC", tags: ["ggc"] },
+  { name: "GGC", tags: ["ggc", "gg&c"] },
   { name: "Warmte", tags: ["warmte", "dew"] },
   { name: "Opwek", tags: ["opwek"] },
-  { name: "Finance", tags: ["finance", "controlling"] },
+  { name: "Finance", tags: ["finance", "controlling", "oracle"] },
   { name: "Digitalisering", tags: ["digitalisering", "product improvement"] },
 ];
 
