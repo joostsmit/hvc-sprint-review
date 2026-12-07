@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Installaties & Onderhoud: Statistiek
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v1"], { revalidate: 900 });
+const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v2"], { revalidate: 900 });
 
 export default async function StatistiekenPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const today = todayInAmsterdam();

@@ -5,7 +5,7 @@ import type { Measure, QuarterStats, StatRecord } from "@/lib/stats";
 import { BUSINESS_UNITS, NO_BU } from "@/lib/bu-config";
 
 const MEASURES: Array<{ id: Measure; label: string; hint: string }> = [
-  { id: "wijzigingen", label: "Wijzigingen", hint: "afgeronde PBI's" },
+  { id: "wijzigingen", label: "Wijzigingen", hint: "PBI's excl. recurring en release" },
   { id: "uploads", label: "Uploads", hint: "afgeronde upload-taken" },
   { id: "meldingen", label: "Meldingen", hint: "unieke M-nummers" },
   { id: "bugs", label: "Bugs opgelost", hint: "afgeronde bugs" },

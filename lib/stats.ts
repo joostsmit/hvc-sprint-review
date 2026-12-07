@@ -1,5 +1,5 @@
 import { getClosedWorkItems, getWorkItemsByIds, workItemUrl, type ClosedWorkItem } from "./azure-devops";
-import { isUploadTask } from "./filters";
+import { isRecurringOrReleasePbi, isUploadTask } from "./filters";
 import { buForTag, busForTags } from "./bu-config";
 
 export type Measure = "wijzigingen" | "uploads" | "meldingen" | "bugs";
@@ -108,7 +108,7 @@ function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, quart
     const add = (measure: Measure, ticket: string | null = null) =>
       records.push({ ...base, measure, ticket, key: `${measure}-${item.id}` });
 
-    if (item.type === "Product Backlog Item") {
+    if (item.type === "Product Backlog Item" && !isRecurringOrReleasePbi(item)) {
       add("wijzigingen", item.title.match(WIJZIGING)?.[0].toUpperCase() ?? null);
     }
     if (item.type === "Bug") add("bugs");

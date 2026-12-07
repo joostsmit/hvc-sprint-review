@@ -13,6 +13,14 @@ export function isTopdeskTask(item: WorkItem): boolean {
   return item.type === "Task" && TOPDESK_REGEX.test(item.title);
 }
 
+// Verzamel-PBI's (meldingen, bugs, incidenten) en release-PBI's zijn zelf geen wijziging
+export function isRecurringOrReleasePbi(item: WorkItem): boolean {
+  return (
+    item.tags.some((t) => t.toLowerCase() === "recurring pbi") ||
+    /^\s*release\s*:?\s*\d/i.test(item.title)
+  );
+}
+
 export interface ProcessedSprintData {
   pbis: WorkItem[];
   spikes: WorkItem[];
