@@ -2,7 +2,7 @@ import { getClosedWorkItems, getWorkItemsByIds, workItemUrl, type ClosedWorkItem
 import { isRecurringOrReleasePbi, isUploadTask } from "./filters";
 import { buForTag, busForTags } from "./bu-config";
 
-export type Measure = "wijzigingen" | "uploads" | "meldingen" | "bugs";
+export type Measure = "wijzigingen" | "topdesk" | "uploads" | "meldingen" | "bugs";
 
 export interface StatRecord {
   measure: Measure;
@@ -12,7 +12,6 @@ export interface StatRecord {
   date: string;
   month: number;
   bus: string[];
-  ticket: string | null;
 }
 
 export interface Quarter {
@@ -33,7 +32,7 @@ export interface QuarterStats {
 }
 
 const MELDING = /\bM\s?\d+-\d+/i;
-const WIJZIGING = /\bW\s?\d{4,}\b/i;
+const TOPDESK_WIJZIGING = /\bW\s?\d{4,}\b/i;
 const DAY = 86_400_000;
 
 export function todayInAmsterdam(): string {
@@ -105,11 +104,10 @@ function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, quart
       month: Number(date.slice(5, 7)) - Number(quarter.from.slice(5, 7)),
       bus: bus.get(item.id) ?? [],
     };
-    const add = (measure: Measure, ticket: string | null = null) =>
-      records.push({ ...base, measure, ticket, key: `${measure}-${item.id}` });
+    const add = (measure: Measure) => records.push({ ...base, measure, key: `${measure}-${item.id}` });
 
     if (item.type === "Product Backlog Item" && !isRecurringOrReleasePbi(item)) {
-      add("wijzigingen", item.title.match(WIJZIGING)?.[0].toUpperCase() ?? null);
+      add(TOPDESK_WIJZIGING.test(item.title) ? "topdesk" : "wijzigingen");
     }
     if (item.type === "Bug") add("bugs");
     if (isUploadTask(item)) add("uploads");
@@ -121,7 +119,6 @@ function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, quart
       meldingen.set(melding, {
         ...base,
         measure: "meldingen",
-        ticket: melding,
         key: `meldingen-${melding}`,
         bus: [...new Set([...(earlier?.bus ?? []), ...base.bus])],
       });

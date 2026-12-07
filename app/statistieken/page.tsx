@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Installaties & Onderhoud: Statistiek
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v2", JSON.stringify(BUSINESS_UNITS)], {
+const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v3", JSON.stringify(BUSINESS_UNITS)], {
   revalidate: 900,
 });
 

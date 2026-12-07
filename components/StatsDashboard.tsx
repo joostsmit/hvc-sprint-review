@@ -5,7 +5,8 @@ import type { Measure, QuarterStats, StatRecord } from "@/lib/stats";
 import { BUSINESS_UNITS, NO_BU } from "@/lib/bu-config";
 
 const MEASURES: Array<{ id: Measure; label: string; hint: string }> = [
-  { id: "wijzigingen", label: "Wijzigingen", hint: "PBI's excl. recurring en release" },
+  { id: "wijzigingen", label: "Wijzigingen", hint: "PBI's zonder W-nummer" },
+  { id: "topdesk", label: "Topdesk-wijzigingen", hint: "PBI's met W-nummer" },
   { id: "uploads", label: "Uploads", hint: "afgeronde upload-taken" },
   { id: "meldingen", label: "Meldingen", hint: "unieke M-nummers" },
   { id: "bugs", label: "Bugs opgelost", hint: "afgeronde bugs" },
@@ -39,7 +40,6 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
   const maxBu = Math.max(...perBu.map((b) => b.value), 1);
   const detail = records.filter((r) => r.measure === measure && inBu(r, bu) && (month === null || r.month === month));
   const withoutBu = new Set(records.filter((r) => r.bus.length === 0).map((r) => r.url)).size;
-  const wNumbers = records.filter((r) => r.measure === "wijzigingen" && inBu(r, bu) && r.ticket).length;
   const comparison = `t.o.v. ${previous.label}${running ? " (zelfde periode)" : ""}`;
 
   return (
@@ -65,9 +65,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
               <span className="stat-delta">
                 {delta === 0 ? "gelijk" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`} {comparison}
               </span>
-              <span className="stat-hint">
-                {m.id === "wijzigingen" ? `${m.hint}, ${wNumbers} met W-nummer` : m.hint}
-              </span>
+              <span className="stat-hint">{m.hint}</span>
             </button>
           );
         })}

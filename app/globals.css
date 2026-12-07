@@ -351,12 +351,12 @@ textarea.doel-input:focus { border-color: var(--red); }
 .chip { font: 500 12px var(--sans); padding: 6px 13px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; }
 .chip.active { background: var(--text); border-color: var(--text); color: #fff; }
 
-.stat-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
 .stat-tile { display: flex; flex-direction: column; gap: 4px; text-align: left; font-family: var(--sans); padding: 16px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; }
 .stat-tile:hover { border-color: var(--border-strong); }
 .stat-tile.active { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12), var(--shadow-md); }
 .stat-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
-.stat-value { font-family: var(--serif); font-size: 40px; line-height: 1.1; color: var(--text); }
+.stat-value { margin-top: auto; font-family: var(--serif); font-size: 40px; line-height: 1.1; color: var(--text); }
 .stat-delta { font-size: 11px; color: var(--text-2); }
 .stat-hint { font-size: 10px; color: var(--muted); }
 
