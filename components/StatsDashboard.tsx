@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Measure, QuarterStats, StatRecord } from "@/lib/stats";
+import type { Measure, PeriodStats, StatRecord } from "@/lib/stats";
 import { BUSINESS_UNITS, NO_BU } from "@/lib/bu-config";
 
 const MEASURES: Array<{ id: Measure; label: string; hint: string }> = [
@@ -14,22 +14,24 @@ const MEASURES: Array<{ id: Measure; label: string; hint: string }> = [
 
 const MONTHS = ["Januari", "Februari", "Maart", "April", "Mei", "Juni", "Juli", "Augustus", "September", "Oktober", "November", "December"];
 
+const SHORT_MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+
 const inBu = (r: StatRecord, bu: string | null) =>
   bu === null || (bu === NO_BU ? r.bus.length === 0 : r.bus.includes(bu));
 
 const formatDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
 
-export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
+export default function StatsDashboard({ stats }: { stats: PeriodStats }) {
   const [measure, setMeasure] = useState<Measure>("wijzigingen");
   const [bu, setBu] = useState<string | null>(null);
   const [month, setMonth] = useState<number | null>(null);
 
-  const { records, previousRecords, quarter, previous, running } = stats;
+  const { records, previousRecords, period, isYear, previous, running } = stats;
   const current = MEASURES.find((m) => m.id === measure)!;
   const bus = [...BUSINESS_UNITS.map((b) => b.name), NO_BU];
-  const firstMonth = Number(quarter.from.slice(5, 7)) - 1;
-  const months = [0, 1, 2].map((i) => MONTHS[firstMonth + i]);
+  const firstMonth = Number(period.from.slice(5, 7)) - 1;
+  const months = Array.from({ length: isYear ? 12 : 3 }, (_, i) => MONTHS[firstMonth + i]);
 
   const count = (list: StatRecord[], m: Measure, b: string | null, mo: number | null = null) =>
     list.filter((r) => r.measure === m && inBu(r, b) && (mo === null || r.month === mo)).length;
@@ -52,7 +54,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
   const topdeskShare = bySprint.size
     ? Math.round(([...bySprint.values()].reduce((sum, s) => sum + s.topdesk / s.total, 0) / bySprint.size) * 100)
     : null;
-  const comparison = `t.o.v. ${previous.label}${running ? " (zelfde periode)" : ""}`;
+  const comparison = previous && `t.o.v. ${previous.label}${running ? " (zelfde periode)" : ""}`;
 
   return (
     <>
@@ -74,9 +76,11 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
               aria-pressed={measure === m.id} onClick={() => setMeasure(m.id)}>
               <span className="stat-label">{m.label}</span>
               <span className="stat-value">{value}</span>
-              <span className="stat-delta">
-                {delta === 0 ? "gelijk" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`} {comparison}
-              </span>
+              {comparison && (
+                <span className="stat-delta">
+                  {delta === 0 ? "gelijk" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`} {comparison}
+                </span>
+              )}
               {m.id === "topdesk" && topdeskShare !== null && (
                 <span className="stat-average">
                   gem. <strong>{topdeskShare}%</strong> van de wijzigingen per sprint
@@ -90,7 +94,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
         })}
       </div>
 
-      <div className="chart-grid">
+      <div className={`chart-grid${isYear ? " year" : ""}`}>
         <section className="header-card chart-card">
           <h2 className="block-label">{current.label} per maand</h2>
           <div className="columns">
@@ -102,7 +106,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
                   <span className="column-value">{perMonth[i]}</span>
                   <span className="column-bar" style={{ height: `${(perMonth[i] / maxMonth) * 80}%` }} />
                 </span>
-                <span className="column-label">{name}</span>
+                <span className="column-label">{isYear ? SHORT_MONTHS[i] : name}</span>
               </button>
             ))}
           </div>
@@ -127,7 +131,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
       </div>
 
       <section className="header-card">
-        <h2 className="block-label matrix-title">Het hele kwartaal in één overzicht</h2>
+        <h2 className="block-label matrix-title">Het hele {isYear ? "jaar" : "kwartaal"} in één overzicht</h2>
         <div className="table-scroll">
           <table className="matrix">
             <thead>
@@ -172,7 +176,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
         <div className="detail-header">
           <span className="detail-dot blue" />
           <h2 className="detail-title">
-            {current.label} · {bu ?? "alle BU's"} · {month === null ? quarter.label : months[month].toLowerCase()} ({detail.length})
+            {current.label} · {bu ?? "alle BU's"} · {month === null ? period.label : months[month].toLowerCase()} ({detail.length})
           </h2>
           {(bu !== null || month !== null) && (
             <button className="btn-secondary reset" onClick={() => { setBu(null); setMonth(null); }}>Filters wissen</button>
@@ -199,7 +203,7 @@ export default function StatsDashboard({ stats }: { stats: QuarterStats }) {
           Tagcontrole: {withoutBu} afgeronde {withoutBu === 1 ? "item" : "items"} zonder Business Unit
         </summary>
         <p className="footnote">
-          Alle tags op afgeronde items in {quarter.label}. Een tag zonder koppeling die wel een BU aanduidt,
+          Alle tags op afgeronde items in {period.label}. Een tag zonder koppeling die wel een BU aanduidt,
           voeg je toe in <code>lib/bu-config.ts</code>.
         </p>
         <div className="tag-list">

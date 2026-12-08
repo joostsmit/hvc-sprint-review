@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
-import { getQuarterStats, recentQuarters, todayInAmsterdam } from "@/lib/stats";
+import { getPeriodStats, recentQuarters, todayInAmsterdam, yearsOf } from "@/lib/stats";
 import StatsDashboard from "@/components/StatsDashboard";
 import { BUSINESS_UNITS } from "@/lib/bu-config";
 
@@ -8,15 +8,17 @@ export const metadata: Metadata = { title: "Installaties & Onderhoud: Statistiek
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const getCachedStats = unstable_cache(getQuarterStats, ["quarter-stats-v5", JSON.stringify(BUSINESS_UNITS)], {
+const getCachedStats = unstable_cache(getPeriodStats, ["period-stats-v6", JSON.stringify(BUSINESS_UNITS)], {
   revalidate: 900,
 });
 
 export default async function StatistiekenPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const today = todayInAmsterdam();
   const quarters = recentQuarters(today, 4);
+  const years = yearsOf(quarters);
   const { q } = await searchParams;
-  const selected = quarters.find((quarter) => quarter.id === q) ?? quarters[0];
+  const selected = [...quarters, ...years].find((period) => period.id === q) ?? quarters[0];
+  const isYear = years.some((year) => year.id === selected.id);
 
   const stats = await getCachedStats(selected.id, today).catch((e) => {
     console.error("Statistieken ophalen mislukt:", e);
@@ -41,19 +43,22 @@ export default async function StatistiekenPage({ searchParams }: { searchParams:
         <div className="header-card">
           <div className="hero stats-hero">
             <div className="hero-left">
-              <div className="sprint-tag">Kwartaalcijfers{stats?.running ? " · lopend kwartaal" : ""}</div>
+              <div className="sprint-tag">
+                {isYear ? "Jaarcijfers" : "Kwartaalcijfers"}
+                {stats?.running ? ` · lopend ${isYear ? "jaar" : "kwartaal"}` : ""}
+              </div>
               <div className="hero-title">{selected.label}</div>
               <div className="hero-subtitle">Wat het team heeft verwerkt, en voor welke Business Unit</div>
             </div>
-            <nav className="segmented" aria-label="Kwartaal">
-              {[...quarters].reverse().map((quarter) => (
+            <nav className="segmented" aria-label="Periode">
+              {[...[...quarters].reverse(), ...years].map((period) => (
                 <a
-                  key={quarter.id}
-                  href={`/statistieken?q=${quarter.id}`}
-                  className={quarter.id === selected.id ? "active" : ""}
-                  aria-current={quarter.id === selected.id ? "page" : undefined}
+                  key={period.id}
+                  href={`/statistieken?q=${period.id}`}
+                  className={period.id === selected.id ? "active" : ""}
+                  aria-current={period.id === selected.id ? "page" : undefined}
                 >
-                  {quarter.label}
+                  {period.id.length === 4 ? `Heel ${period.label}` : period.label}
                 </a>
               ))}
             </nav>

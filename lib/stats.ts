@@ -15,16 +15,19 @@ export interface StatRecord {
   sprint: string;
 }
 
-export interface Quarter {
+/** Een kwartaal of een heel jaar; `from` inclusief, `to` exclusief. */
+export interface Period {
   id: string;
   label: string;
   from: string;
   to: string;
 }
 
-export interface QuarterStats {
-  quarter: Quarter;
-  previous: Quarter;
+export interface PeriodStats {
+  period: Period;
+  isYear: boolean;
+  /** Vergelijkingsperiode; een jaaroverzicht heeft die niet */
+  previous: Period | null;
   running: boolean;
   records: StatRecord[];
   previousRecords: StatRecord[];
@@ -44,7 +47,7 @@ function localDate(iso: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date(iso));
 }
 
-function quarterOf(year: number, q: number): Quarter {
+function quarterOf(year: number, q: number): Period {
   const start = (y: number, month: number) => new Date(Date.UTC(y, month, 1)).toISOString().slice(0, 10);
   return {
     id: `${year}-Q${q}`,
@@ -55,13 +58,23 @@ function quarterOf(year: number, q: number): Quarter {
 }
 
 /** Huidig kwartaal eerst, daarna terug in de tijd. */
-export function recentQuarters(today: string, count: number): Quarter[] {
+export function recentQuarters(today: string, count: number): Period[] {
   const year = Number(today.slice(0, 4));
   const index = year * 4 + Math.floor((Number(today.slice(5, 7)) - 1) / 3);
   return Array.from({ length: count }, (_, i) => quarterOf(Math.floor((index - i) / 4), ((index - i) % 4) + 1));
 }
 
-function previousQuarter(quarter: Quarter): Quarter {
+/** De jaren waarvan kwartalen in de keuzelijst staan, oudste eerst. */
+export function yearsOf(quarters: Period[]): Period[] {
+  return [...new Set(quarters.map((q) => q.id.slice(0, 4)))].sort().map((year) => ({
+    id: year,
+    label: year,
+    from: `${year}-01-01`,
+    to: `${Number(year) + 1}-01-01`,
+  }));
+}
+
+function previousQuarter(quarter: Period): Period {
   return recentQuarters(quarter.from, 2)[1];
 }
 
@@ -91,7 +104,7 @@ async function resolveBusinessUnits(items: ClosedWorkItem[]): Promise<Map<number
   return new Map(items.map((i) => [i.id, resolve(i, 0)]));
 }
 
-function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, quarter: Quarter): StatRecord[] {
+function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, period: Period): StatRecord[] {
   const records: StatRecord[] = [];
   const meldingen = new Map<string, StatRecord>();
 
@@ -102,7 +115,7 @@ function buildRecords(items: ClosedWorkItem[], bus: Map<number, string[]>, quart
       title: item.title,
       url: workItemUrl(item.id),
       date,
-      month: Number(date.slice(5, 7)) - Number(quarter.from.slice(5, 7)),
+      month: Number(date.slice(5, 7)) - Number(period.from.slice(5, 7)),
       bus: bus.get(item.id) ?? [],
       sprint: item.iterationPath,
     };
@@ -138,23 +151,25 @@ function within(items: ClosedWorkItem[], from: string, to: string): ClosedWorkIt
   });
 }
 
-export async function getQuarterStats(quarterId: string, today: string): Promise<QuarterStats> {
-  const quarter = recentQuarters(today, 8).find((q) => q.id === quarterId);
-  if (!quarter) throw new Error(`Onbekend kwartaal: ${quarterId}`);
-  const previous = previousQuarter(quarter);
-  const running = today < quarter.to;
+export async function getPeriodStats(periodId: string, today: string): Promise<PeriodStats> {
+  const quarters = recentQuarters(today, 4);
+  const isYear = /^\d{4}$/.test(periodId);
+  const period = (isYear ? yearsOf(quarters) : quarters).find((p) => p.id === periodId);
+  if (!period) throw new Error(`Onbekende periode: ${periodId}`);
+  const previous = isYear ? null : previousQuarter(period);
+  const running = today < period.to;
 
   // Een lopend kwartaal vergelijken we met evenveel dagen van het vorige kwartaal
-  let previousEnd = previous.to;
-  if (running) {
-    const elapsed = Date.parse(today) - Date.parse(quarter.from) + DAY;
+  let previousEnd = previous?.to ?? period.from;
+  if (previous && running) {
+    const elapsed = Date.parse(today) - Date.parse(period.from) + DAY;
     const cut = new Date(Date.parse(previous.from) + elapsed).toISOString().slice(0, 10);
     if (cut < previousEnd) previousEnd = cut;
   }
 
-  const all = await getClosedWorkItems(previous.from, quarter.to);
-  const current = within(all, quarter.from, quarter.to);
-  const earlier = within(all, previous.from, previousEnd);
+  const all = await getClosedWorkItems(previous?.from ?? period.from, period.to);
+  const current = within(all, period.from, period.to);
+  const earlier = previous ? within(all, previous.from, previousEnd) : [];
   const bus = await resolveBusinessUnits([...current, ...earlier]);
 
   const tagCounts = new Map<string, number>();
@@ -163,11 +178,12 @@ export async function getQuarterStats(quarterId: string, today: string): Promise
   }
 
   return {
-    quarter,
+    period,
+    isYear,
     previous,
     running,
-    records: buildRecords(current, bus, quarter),
-    previousRecords: buildRecords(earlier, bus, previous),
+    records: buildRecords(current, bus, period),
+    previousRecords: previous ? buildRecords(earlier, bus, previous) : [],
     tags: [...tagCounts]
       .map(([tag, count]) => ({ tag, count, bu: buForTag(tag) }))
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag)),

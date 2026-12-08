@@ -343,7 +343,7 @@ textarea.doel-input:focus { border-color: var(--red); }
 /* ── Statistieken ── */
 .stats-hero { border-bottom: none; align-items: flex-end; flex-wrap: wrap; }
 .stats-empty { padding: 24px; font-size: 13px; line-height: 1.7; color: var(--text-2); }
-.segmented { display: flex; background: var(--bg); border-radius: 8px; padding: 3px; gap: 2px; }
+.segmented { display: flex; flex-wrap: wrap; background: var(--bg); border-radius: 8px; padding: 3px; gap: 2px; }
 .segmented a { padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text-2); border-radius: 6px; white-space: nowrap; }
 .segmented a.active { background: var(--surface); color: var(--red); box-shadow: var(--shadow); }
 
@@ -363,6 +363,9 @@ textarea.doel-input:focus { border-color: var(--red); }
 
 .chart-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-bottom: 16px; }
 .chart-grid .header-card { margin-bottom: 0; }
+.chart-grid.year { grid-template-columns: 1fr; }
+.chart-grid.year .columns { gap: 4px; }
+.chart-grid.year .column { min-width: 0; padding: 0; }
 .chart-card { padding: 18px 20px; min-width: 0; }
 .columns { display: flex; gap: 14px; height: 180px; }
 .column, .hbar { background: none; border: none; font-family: var(--sans); cursor: pointer; transition: opacity 0.15s; }
